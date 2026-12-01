@@ -15,6 +15,13 @@ void loop(){
 	delay(500);
 }
 
+//led toggle using button
+/*Component	ESP32
+Button terminal 1	GPIO 25
+Button terminal 2	GND
+LED long leg (+)	GPIO 18 through 220Ω resistor
+LED short leg (−)	GND*/
+
 #define BTN 4
 #define LED 5
 
