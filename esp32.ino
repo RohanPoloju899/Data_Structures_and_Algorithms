@@ -98,73 +98,73 @@ void loop(){
 	}
 	lastButtonState=buttonState;
 }
-	
-//nfc+oled
+
+//nfc+oled - i2c
 /*
-1. Wiring connections
-PN532 to ESP32 (SPI mode)
-PN532	ESP32
-VCC	3.3V
-GND	GND
-SCK	GPIO 18
-MISO	GPIO 19
-MOSI	GPIO 23
-SS / SDA	GPIO 5
-
-Make sure your PN532 module is configured for SPI mode.
-
-OLED to ESP32 (I2C mode)
-OLED	ESP32
-VCC	3.3V
-GND	GND
+PN532 V3	ESP32
 SDA	GPIO 21
 SCL	GPIO 22
+IRQ	GPIO 4
+RSTO	Not connected
+VCC	3.3V*
+GND	GND
+
+OLED	ESP32
+SDA	GPIO 21
+SCL	GPIO 22
+VCC	3.3V
+GND	GND
 */
 
-
-#include <SPI.h>
 #include <Wire.h>
 #include <Adafruit_PN532.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SH110X.h>
+#include <string.h>
 
-#define PN532_SS 5
+#define SDA_PIN 21
+#define SCL_PIN 22
+#define PN532_IRQ 4
 
-Adafruit_PN532 nfc(PN532_SS);
+// No external reset input connected
+Adafruit_PN532 nfc(PN532_IRQ, -1, &Wire);
 
 Adafruit_SH1106G display(128, 64, &Wire, -1);
+
+const char* studentNames[] = {
+    "Student 1",
+    "Student 2",
+    "Student 3",
+    "Student 4"
+};
+
+const uint8_t cardUIDs[4][7] = {
+    {0x5A, 0x14, 0x37, 0x96, 0x09, 0x41, 0x89},
+    {0x5A, 0xD4, 0x3B, 0x99, 0x09, 0x41, 0x89},
+    {0x5A, 0xF4, 0x1A, 0x93, 0x09, 0x41, 0x89},
+    {0x5A, 0xE4, 0x0C, 0x96, 0x09, 0x41, 0x89}
+};
 
 void setup()
 {
     Serial.begin(115200);
 
-    // OLED initialization
-    Wire.begin(21, 22);
+    Wire.begin(SDA_PIN, SCL_PIN);
 
-    if (!display.begin(0x3C, true))
-    {
-        Serial.println("OLED not found");
-        while (1);
-    }
-
+    display.begin(0x3C, true);
     display.clearDisplay();
+
     display.setTextSize(1);
     display.setTextColor(SH110X_WHITE);
     display.setCursor(0, 0);
-    display.println("NFC Scanner");
     display.println("Initializing...");
     display.display();
 
-    // NFC initialization
-    SPI.begin(18, 19, 23, PN532_SS);
-
     nfc.begin();
 
-    uint32_t version = nfc.getFirmwareVersion();
-
-    if (!version)
+    if (!nfc.getFirmwareVersion())
     {
-        Serial.println("PN532 not found");
+        Serial.println("PN532 not found!");
 
         display.clearDisplay();
         display.setCursor(0, 0);
@@ -176,13 +176,13 @@ void setup()
 
     nfc.SAMConfig();
 
-    Serial.println("NFC Ready");
-
     display.clearDisplay();
     display.setCursor(0, 0);
     display.println("NFC Ready");
     display.println("Scan your card");
     display.display();
+
+    Serial.println("NFC Ready");
 }
 
 void loop()
@@ -190,47 +190,64 @@ void loop()
     uint8_t uid[7];
     uint8_t uidLength;
 
-    bool success = nfc.readPassiveTargetID(
+    if (nfc.readPassiveTargetID(
         PN532_MIFARE_ISO14443A,
         uid,
-        &uidLength
-    );
-
-    if (success)
+        &uidLength,
+        1000))
     {
-        Serial.println("Card Detected!");
+        int student = -1;
 
-        Serial.print("UID: ");
-
-        display.clearDisplay();
-        display.setCursor(0, 0);
-        display.println("Card Detected!");
-        display.println();
-
-        display.print("UID: ");
-
-        for (uint8_t i = 0; i < uidLength; i++)
+        if (uidLength == 7)
         {
-            if (uid[i] < 0x10)
+            for (int i = 0; i < 4; i++)
             {
-                Serial.print("0");
-                display.print("0");
-            }
-
-            Serial.print(uid[i], HEX);
-            display.print(uid[i], HEX);
-
-            if (i < uidLength - 1)
-            {
-                Serial.print(" ");
-                display.print(" ");
+                if (memcmp(uid, cardUIDs[i], 7) == 0)
+                {
+                    student = i;
+                    break;
+                }
             }
         }
 
+        Serial.print("UID: ");
+
+        for (int i = 0; i < uidLength; i++)
+        {
+            if (uid[i] < 0x10)
+                Serial.print("0");
+
+            Serial.print(uid[i], HEX);
+            Serial.print(" ");
+        }
+
         Serial.println();
+
+        display.clearDisplay();
+        display.setCursor(0, 0);
+
+        if (student >= 0)
+        {
+            Serial.println(studentNames[student]);
+
+            display.println("Card Recognized");
+            display.println();
+            display.print("Welcome ");
+            display.println(studentNames[student]);
+        }
+        else
+        {
+            Serial.println("Unknown Card");
+
+            display.println("Unknown Card");
+            display.println();
+            display.println("Access Denied");
+        }
 
         display.display();
 
         delay(1500);
     }
 }
+
+
