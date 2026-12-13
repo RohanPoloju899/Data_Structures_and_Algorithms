@@ -1,7 +1,7 @@
 #include <iostream>
 #include <cmath>
 using namespace std;
-
+//write keith and happy numbers program
 void armstrong(int digits){
     // digits=n;
     int start=pow(10,(digits-1));
