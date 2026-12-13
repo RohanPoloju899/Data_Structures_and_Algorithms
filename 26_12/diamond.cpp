@@ -67,7 +67,7 @@ void diamond(int n,int step=1){
         cout<<endl;
     }
     else if(step>n){
-        int i=10-step;
+        int i=2^n-step;
         int space=n-i;
         for(int j=1;j<=space;j++){
             cout<<"  ";
