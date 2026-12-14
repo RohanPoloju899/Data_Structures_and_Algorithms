@@ -1,3 +1,24 @@
+/*
+Happy Number Checker (C++)
+
+A C++ program to identify and display Happy Numbers within a given range using recursion.
+
+A Happy Number is a positive integer that eventually reaches 1 when repeatedly replaced by the sum of the squares of its digits.
+
+Example
+
+For 19:
+
+19 → 82 → 68 → 100 → 1
+
+Since the sequence reaches 1, 19 is a Happy Number.
+*/
+
+
+
+
+
+
 #include <iostream>
 #include <vector>
 #include <cmath>
