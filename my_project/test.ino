@@ -1,3 +1,5 @@
+//basic version just displays uid
+
 #include <Wire.h>
 #include <Adafruit_PN532.h>
 
