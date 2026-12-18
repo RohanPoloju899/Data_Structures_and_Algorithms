@@ -1,3 +1,16 @@
+/*
+Reverses an array in consecutive groups of k elements. If the last group contains fewer than k elements, it reverses that group too.
+
+Example:
+- Input: {1,2,3,4,5,6,7,8,9,10,11,12,13}, k = 5
+- Output: {5,4,3,2,1,10,9,8,7,6,13,12,11}
+Complexity:
+- Time: \(O(n)\)
+- Auxiliary Space: \(O(1)\)
+Approach: Iterative, in-place reversal using two pointers.
+*/
+
+
 #include <iostream>
 #include <vector>
 using namespace std;
