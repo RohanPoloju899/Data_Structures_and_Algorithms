@@ -1,16 +1,3 @@
-/*
-Reverses an array in consecutive groups of k elements. If the last group contains fewer than k elements, it reverses that group too.
-
-Example:
-- Input: {1,2,3,4,5,6,7,8,9,10,11,12,13}, k = 5
-- Output: {5,4,3,2,1,10,9,8,7,6,13,12,11}
-Complexity:
-- Time: \(O(n)\)
-- Auxiliary Space: \(O(1)\)
-Approach: Iterative, in-place reversal using two pointers.
-*/
-
-
 #include <iostream>
 #include <vector>
 using namespace std;
@@ -25,6 +12,17 @@ using namespace std;
     }
 }*/
 
+void fun(vector<int>& arr,int left,int right){
+    if(left>=right){
+        return;
+    }
+    swap(arr[left],arr[right]);
+    left++;
+    right--;
+    
+    fun(arr,left,right);
+}
+
 void reverse(vector<int>& arr,int k,int i);
 
 void reverse(vector<int>& arr,int k){
@@ -33,20 +31,21 @@ void reverse(vector<int>& arr,int k){
 }
 
 void reverse(vector<int>& arr,int k,int i){
-    int left=i;
-    int right=min(i+k-1,(int)arr.size()-1);
-    while(left<right){
-        swap(arr[left++],arr[right--]);
-    }
-    if(i>arr.size()){
+    if(i>=arr.size()){
         return;
     }
+    int left=i;
+    int right=min(i+k-1,(int)arr.size()-1);
+    /*while(left<right){
+        swap(arr[left++],arr[right--]);
+    }*/
+    fun(arr,left,right);
     reverse(arr,k,i+=k);
 }
 
 
 int main(){
-    vector<int> arr={1,2,3,4,5,6,7,8,9,10,11,12,13};
+    vector<int> arr={1,2,3,4,5,6,7,8,9,10,11,12,13,14};
     reverse(arr,5);
     for(int i=0;i<arr.size();i++){
         cout<<arr[i]<<" ";
