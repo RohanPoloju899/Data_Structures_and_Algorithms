@@ -15,7 +15,7 @@ Approach: Iterative, in-place reversal using two pointers.
 #include <vector>
 using namespace std;
 
-void reverse(vector<int>& arr,int k){
+/*void reverse(vector<int>& arr,int k){
     for(int i=0;i<=arr.size()-1;i+=k){
         int left=i;
         int right=min(i+k-1,(int)arr.size()-1);
@@ -23,7 +23,27 @@ void reverse(vector<int>& arr,int k){
             swap(arr[left++],arr[right--]);
         }
     }
+}*/
+
+void reverse(vector<int>& arr,int k,int i);
+
+void reverse(vector<int>& arr,int k){
+    int i=0;
+    reverse(arr,k,i);
 }
+
+void reverse(vector<int>& arr,int k,int i){
+    int left=i;
+    int right=min(i+k-1,(int)arr.size()-1);
+    while(left<right){
+        swap(arr[left++],arr[right--]);
+    }
+    if(i>arr.size()){
+        return;
+    }
+    reverse(arr,k,i+=k);
+}
+
 
 int main(){
     vector<int> arr={1,2,3,4,5,6,7,8,9,10,11,12,13};
